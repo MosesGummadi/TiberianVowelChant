@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiberian Hebrew 7-Vowel Continuous Chant Synthesizer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-soft: #273549;
+      --card: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 28px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    header {
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fef3c7;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .row-top {
+      margin-bottom: 16px;
+    }
+
+    .row-second {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+
+    @media (max-width: 820px) {
+      .row-second {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .val-badge {
+      background: var(--card);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    select {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+      margin-top: 5px;
+      margin-bottom: 2px;
+    }
+
+    .toggles-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .toggles-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .temple-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.7));
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .temple-text h3 {
+      font-size: 0.9rem;
+      color: #fde68a;
+      margin-bottom: 2px;
+    }
+
+    .temple-text p {
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-round {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.25s;
+      border-radius: 25px;
+    }
+
+    .slider-round:before {
+      position: absolute;
+      content: "";
+      height: 19px;
+      width: 19px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .slider-round {
+      background-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .slider-round:before {
+      transform: translateX(21px);
+    }
+
+    .cards-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cards-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .hint-pill {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 840px) {
+      .cards-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .vowel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 7px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .vowel-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .vowel-card.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    .vowel-card.drag-over {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .vowel-card.speaking {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.16);
+      box-shadow: 0 0 18px var(--accent-glow);
+      transform: translateY(-3px);
+    }
+
+    .hebrew-glyph {
+      font-family: "SBL Hebrew", "Ezra SIL", "Times New Roman", serif;
+      font-size: 2.35rem;
+      line-height: 1.2;
+      color: #fef3c7;
+      margin: 1px 0;
+      pointer-events: none;
+    }
+
+    .vowel-name {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #f8fafc;
+      pointer-events: none;
+    }
+
+    .vowel-ipa {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 6px;
+      pointer-events: none;
+    }
+
+    .weight-box {
+      width: 100%;
+      border-top: 1px solid #1e293b;
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .weight-box span {
+      font-size: 0.67rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .weight-input {
+      width: 52px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+
+    .weight-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-play:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-stop {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-stop:hover {
+      background: #475569;
+    }
+
+    .btn-download {
+      background: #0ea5e9;
+      color: #0f172a;
+      margin-left: auto;
+    }
+
+    .btn-download:hover {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .btn-download {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Tiberian Hebrew 7-Vowel Continuous Chant Synthesizer</h1>
+      <p class="subtitle">
+        Select a sequence preset or drag the seven vowel cards to reorder. Click a card to preview. Customize weights, pronounce live, or export a WAV file.
+      </p>
+    </header>
+
+    <!-- Row 1: Vowel Sequence Preset -->
+    <div class="row-top">
+      <div class="control-group">
+        <label for="sequencePreset">Vowel Sequence Preset</label>
+        <select id="sequencePreset">
+          <option value="0">(1) IEƐƆOUA Order: Hiriq → Tsere → Segol → Kamats → Holam → Qubbuts → Patach (i-e-ɛ-ɔ-o-u-a)</option>
+          <option value="1">(2) IEƐAƆOU Order: Hiriq → Tsere → Segol → Patach → Kamats → Holam → Qubbuts (i-e-ɛ-a-ɔ-o-u)</option>
+          <option value="2">(3) IAƆOUƐE Order: Hiriq → Patach → Kamats → Holam → Qubbuts → Segol → Tsere (i-a-ɔ-o-u-ɛ-e)</option>
+          <option value="3">(4) AƐEIƆOU Order: Patach → Segol → Tsere → Hiriq → Kamats → Holam → Qubbuts (a-ɛ-e-i-ɔ-o-u)</option>
+          <option value="custom">Custom Dragged Order</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Row 2: Relative Length + Total Duration + Vocal Pitch -->
+    <div class="row-second">
+      <div class="control-group">
+        <label for="weightPreset">Relative Length Preset</label>
+        <select id="weightPreset">
+          <option value="0">3, 3, 3, 4, 3, 3, 3 (Balanced Pulse)</option>
+          <option value="1">2, 3, 4, 4, 4, 3, 2 (Smooth Arch)</option>
+          <option value="2">1, 3, 4, 6, 4, 3, 1 (Bell Curve)</option>
+          <option value="3">1, 2, 4, 8, 4, 2, 1 (Steep Peak)</option>
+          <option value="4">4, 3, 3, 2, 3, 3, 4 (Inverted Arch)</option>
+          <option value="5">Equal Weights (1, 1, 1, 1, 1, 1, 1)</option>
+          <option value="custom">Custom Weights</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="durationSlider">
+          <span>Total Duration (Seconds)</span>
+          <span class="val-badge" id="durationVal">7.0 s</span>
+        </label>
+        <input type="range" id="durationSlider" min="1.5" max="20" step="0.5" value="7" />
+      </div>
+
+      <div class="control-group">
+        <label for="pitchSlider">
+          <span>Vocal Pitch (Hz)</span>
+          <span class="val-badge" id="pitchVal">86 Hz</span>
+        </label>
+        <input type="range" id="pitchSlider" min="55" max="220" step="1" value="86" />
+      </div>
+    </div>
+
+    <!-- Modes Row: Solemn Temple Chant + Ongoing Chant -->
+    <div class="toggles-row">
+      <div class="temple-box">
+        <div class="temple-text">
+          <h3>Solemn Temple Chant Mode (Ensemble + Sanctuary Reverb)</h3>
+          <p>Layers twin slightly detuned and time-offset cantor voices, a warm sub-octave chest resonance, stereo choir spread, and spacious stone-chamber reverberation.</p>
+        </div>
+        <label class="toggle-switch" title="Toggle Solemn Temple Chant Mode">
+          <input type="checkbox" id="templeMode" checked />
+          <span class="slider-round"></span>
+        </label>
+      </div>
+
+      <div class="temple-box">
+        <div class="temple-text">
+          <h3>Ongoing Chant Mode (Continuous Loop)</h3>
+          <p id="ongoingDesc">Repeats continuously with a 1.00 s gap (1/4 duration, min 0.5 s); drone ducks to 45% during vowels and swells with a bell curve during the pause.</p>
+        </div>
+        <label class="toggle-switch" title="Toggle Ongoing Chant Mode">
+          <input type="checkbox" id="ongoingMode" />
+          <span class="slider-round"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Vowel Cards -->
+    <div class="cards-header">
+      <h2>Active Sequence (Drag Cards to Reorder &bull; Click Card for 0.5 s Preview)</h2>
+      <span class="hint-pill" id="weightSumDisplay">Total Weight Sum: 22</span>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <!-- Transport Controls -->
+    <div class="actions">
+      <button class="btn-play" id="btnPronounce">&#9654; Pronounce</button>
+      <button class="btn-stop" id="btnStop">&#9632; Stop</button>
+      <button class="btn-download" id="btnDownload">&#11015; Download WAV</button>
+    </div>
+  </div>
+
+  <script>
+    const VOWELS = {
+      hiriq: {
+        id: "hiriq",
+        name: "Hiriq",
+        ipa: "/i/",
+        hebrew: "\u05D0\u05B4",
+        f: [280, 2250, 2900],
+        bw: [55, 90, 140],
+        gain: [1.0, 0.42, 0.25]
+      },
+      tsere: {
+        id: "tsere",
+        name: "Tsere",
+        ipa: "/e/",
+        hebrew: "\u05D0\u05B5",
+        f: [390, 2050, 2700],
+        bw: [65, 95, 140],
+        gain: [1.0, 0.48, 0.24]
+      },
+      segol: {
+        id: "segol",
+        name: "Segol",
+        ipa: "/\u025B/",
+        hebrew: "\u05D0\u05B6",
+        f: [530, 1840, 2550],
+        bw: [75, 100, 145],
+        gain: [1.0, 0.52, 0.22]
+      },
+      patach: {
+        id: "patach",
+        name: "Patach",
+        ipa: "/a/",
+        hebrew: "\u05D0\u05B7",
+        f: [730, 1180, 2450],
+        bw: [90, 105, 150],
+        gain: [1.0, 0.65, 0.20]
+      },
+      kamats: {
+        id: "kamats",
+        name: "Kamats",
+        ipa: "/\u0254/",
+        hebrew: "\u05D0\u05B8",
+        f: [590, 900, 2400],
+        bw: [80, 95, 145],
+        gain: [1.0, 0.58, 0.16]
+      },
+      holam: {
+        id: "holam",
+        name: "Holam",
+        ipa: "/o/",
+        hebrew: "\u05D0\u05B9",
+        f: [440, 780, 2380],
+        bw: [70, 90, 140],
+        gain: [1.0, 0.50, 0.14]
+      },
+      qubbuts: {
+        id: "qubbuts",
+        name: "Qubbuts",
+        ipa: "/u/",
+        hebrew: "\u05D0\u05BB",
+        f: [310, 680, 2320],
+        bw: [60, 85, 135],
+        gain: [1.0, 0.42, 0.12]
+      }
+    };
+
+    const SEQUENCE_PRESETS = [
+      ["hiriq", "tsere", "segol", "kamats", "holam", "qubbuts", "patach"],
+      ["hiriq", "tsere", "segol", "patach", "kamats", "holam", "qubbuts"],
+      ["hiriq", "patach", "kamats", "holam", "qubbuts", "segol", "tsere"],
+      ["patach", "segol", "tsere", "hiriq", "kamats", "holam", "qubbuts"]
+    ];
+
+    const WEIGHT_PRESETS = [
+      [3, 3, 3, 4, 3, 3, 3],
+      [2, 3, 4, 4, 4, 3, 2],
+      [1, 3, 4, 6, 4, 3, 1],
+      [1, 2, 4, 8, 4, 2, 1],
+      [4, 3, 3, 2, 3, 3, 4],
+      [1, 1, 1, 1, 1, 1, 1]
+    ];
+
+    let activeSequence = [...SEQUENCE_PRESETS[0]];
+    let activeWeights = [...WEIGHT_PRESETS[0]];
+    let draggedIndex = null;
+    let isDragging = false;
+
+    let audioCtx = null;
+    let sharedReverb = null;
+    let sharedReverbWet = null;
+    let continuousDroneNodes = null;
+    let activeNodes = [];
+    let playbackTimers = [];
+    let loopTimeout = null;
+    let isPlaying = false;
+
+    const sequencePresetEl = document.getElementById("sequencePreset");
+    const weightPresetEl = document.getElementById("weightPreset");
+    const durationSliderEl = document.getElementById("durationSlider");
+    const durationValEl = document.getElementById("durationVal");
+    const pitchSliderEl = document.getElementById("pitchSlider");
+    const pitchValEl = document.getElementById("pitchVal");
+    const templeModeEl = document.getElementById("templeMode");
+    const ongoingModeEl = document.getElementById("ongoingMode");
+    const ongoingDescEl = document.getElementById("ongoingDesc");
+    const cardsGridEl = document.getElementById("cardsGrid");
+    const weightSumDisplayEl = document.getElementById("weightSumDisplay");
+    const btnPronounceEl = document.getElementById("btnPronounce");
+    const btnStopEl = document.getElementById("btnStop");
+    const btnDownloadEl = document.getElementById("btnDownload");
+
+    function getGapSeconds(totalDuration) {
+      return Math.max(0.5, totalDuration / 4);
+    }
+
+    function updateOngoingDescription() {
+      const dur = parseFloat(durationSliderEl.value) || 4.0;
+      const gap = getGapSeconds(dur);
+      ongoingDescEl.textContent = `Repeats continuously with a ${gap.toFixed(2)} s gap (1/4 duration, min 0.5 s); drone ducks to 45% during vowels and swells with a bell curve during the pause.`;
+    }
+
+    function updateWeightSum() {
+      const sum = activeWeights.reduce((acc, val) => acc + (Number(val) || 0), 0);
+      weightSumDisplayEl.textContent = `Total Weight Sum: ${sum}`;
+      return sum;
+    }
+
+    function clearCardHighlights() {
+      document.querySelectorAll(".vowel-card").forEach(c => c.classList.remove("speaking"));
+    }
+
+    function renderCards() {
+      cardsGridEl.innerHTML = "";
+      activeSequence.forEach((vowelKey, idx) => {
+        const v = VOWELS[vowelKey];
+        const card = document.createElement("div");
+        card.className = "vowel-card";
+        card.draggable = true;
+        card.dataset.index = idx;
+        card.dataset.vowel = vowelKey;
+
+        card.innerHTML = `
+          <div class="hebrew-glyph">${v.hebrew}</div>
+          <div class="vowel-name">${v.name}</div>
+          <div class="vowel-ipa">${v.ipa}</div>
+          <div class="weight-box">
+            <span>Weight</span>
+            <input type="number" class="weight-input" min="0.5" max="20" step="0.5" value="${activeWeights[idx]}" aria-label="Weight for ${v.name}" />
+          </div>
+        `;
+
+        const weightInput = card.querySelector(".weight-input");
+        weightInput.addEventListener("click", (e) => e.stopPropagation());
+        weightInput.addEventListener("mousedown", (e) => e.stopPropagation());
+        weightInput.addEventListener("dragstart", (e) => e.preventDefault());
+        weightInput.addEventListener("input", (e) => {
+          const val = Math.max(0.1, parseFloat(e.target.value) || 1);
+          activeWeights[idx] = val;
+          weightPresetEl.value = "custom";
+          updateWeightSum();
+        });
+
+        card.addEventListener("click", () => {
+          if (isDragging) return;
+          previewSingleVowel(vowelKey, idx);
+        });
+
+        card.addEventListener("dragstart", (e) => {
+          isDragging = true;
+          draggedIndex = idx;
+          card.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", String(idx));
+        });
+
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          document.querySelectorAll(".vowel-card").forEach(c => c.classList.remove("drag-over"));
+          draggedIndex = null;
+          setTimeout(() => {
+            isDragging = false;
+          }, 50);
+        });
+
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          if (draggedIndex !== null && draggedIndex !== idx) {
+            card.classList.add("drag-over");
+          }
+        });
+
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("drag-over");
+        });
+
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (draggedIndex === null || draggedIndex === idx) return;
+
+          const movedVowel = activeSequence.splice(draggedIndex, 1)[0];
+          activeSequence.splice(idx, 0, movedVowel);
+
+          const movedWeight = activeWeights.splice(draggedIndex, 1)[0];
+          activeWeights.splice(idx, 0, movedWeight);
+
+          sequencePresetEl.value = "custom";
+          renderCards();
+        });
+
+        cardsGridEl.appendChild(card);
+      });
+
+      updateWeightSum();
+    }
+
+    sequencePresetEl.addEventListener("change", () => {
+      const val = sequencePresetEl.value;
+      if (val !== "custom") {
+        activeSequence = [...SEQUENCE_PRESETS[Number(val)]];
+        renderCards();
+      }
+    });
+
+    weightPresetEl.addEventListener("change", () => {
+      const val = weightPresetEl.value;
+      if (val !== "custom") {
+        activeWeights = [...WEIGHT_PRESETS[Number(val)]];
+        renderCards();
+      }
+    });
+
+    durationSliderEl.addEventListener("input", () => {
+      durationValEl.textContent = `${parseFloat(durationSliderEl.value).toFixed(1)} s`;
+      updateOngoingDescription();
+    });
+
+    pitchSliderEl.addEventListener("input", () => {
+      const hz = parseFloat(pitchSliderEl.value) || 86;
+      pitchValEl.textContent = `${hz} Hz`;
+      if (continuousDroneNodes && audioCtx) {
+        continuousDroneNodes.osc1.frequency.setTargetAtTime(hz * 0.5, audioCtx.currentTime, 0.08);
+        continuousDroneNodes.osc2.frequency.setTargetAtTime(hz, audioCtx.currentTime, 0.08);
+      }
+    });
+
+    function createImpulseResponse(ctx, duration = 2.8, decay = 2.3) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const t = i / length;
+          const env = Math.pow(1 - t, decay);
+          const early = i < rate * 0.09 && i % Math.floor(rate * 0.013) === 0 ? 0.35 : 0;
+          data[i] = ((Math.random() * 2 - 1) * 0.65 + early) * env;
+        }
+      }
+      return impulse;
+    }
+
+    function createGlottalWave(ctx) {
+      const harmonics = 28;
+      const real = new Float32Array(harmonics);
+      const imag = new Float32Array(harmonics);
+      for (let n = 1; n < harmonics; n++) {
+        imag[n] = -1 / Math.pow(n, 1.35);
+      }
+      return ctx.createPeriodicWave(real, imag);
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (!sharedReverb) {
+        sharedReverb = audioCtx.createConvolver();
+        sharedReverb.buffer = createImpulseResponse(audioCtx, 3.0, 2.2);
+        sharedReverbWet = audioCtx.createGain();
+        sharedReverbWet.gain.value = 0.45;
+        sharedReverb.connect(sharedReverbWet);
+        sharedReverbWet.connect(audioCtx.destination);
+      }
+      return audioCtx;
+    }
+
+    function getPeakDroneGain(templeMode) {
+      const base = templeMode ? 0.14 : 0.10;
+      return base * 0.5;   // overall drone volume scale
+    }
+
+    function buildGaussianCurve(lowGain, peakGain, steps = 64) {
+      const curve = new Float32Array(steps);
+      const sigma = 0.38; // Broader, smoother bell curve centered at u = 0.5
+      const edgeVal = Math.exp(-0.5 * Math.pow(0.5 / sigma, 2));
+      for (let i = 0; i < steps; i++) {
+        const u = i / (steps - 1);
+        const g = Math.exp(-0.5 * Math.pow((u - 0.5) / sigma, 2));
+        const normalizedBell = Math.max(0, (g - edgeVal) / (1 - edgeVal));
+        curve[i] = lowGain + (peakGain - lowGain) * normalizedBell;
+      }
+      return curve;
+    }
+
+    function startContinuousBed(ctx, baseHz, templeMode) {
+      stopContinuousBed();
+      const now = ctx.currentTime;
+      const peakGain = getPeakDroneGain(templeMode);
+      const duckedGain = peakGain * 0.45; // 45% level during vowel chant
+
+      const bedGain = ctx.createGain();
+      bedGain.gain.setValueAtTime(0.0001, now);
+      bedGain.gain.linearRampToValueAtTime(duckedGain, now + 0.18);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(270, now);
+      lp.Q.setValueAtTime(0.85, now);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(baseHz * 0.5, now);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(baseHz, now);
+
+      const osc2Gain = ctx.createGain();
+      osc2Gain.gain.setValueAtTime(0.38, now);
+
+      osc1.connect(lp);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(lp);
+      lp.connect(bedGain);
+      bedGain.connect(ctx.destination);
+
+      if (sharedReverb) {
+        bedGain.connect(sharedReverb);
+      }
+
+      osc1.start(now);
+      osc2.start(now);
+
+      continuousDroneNodes = { osc1, osc2, osc2Gain, lp, bedGain };
+    }
+
+    function scheduleDroneEnvelope(ctx, cycleStartTime, vowelDuration, gapDuration, templeMode) {
+      if (!continuousDroneNodes) return;
+      const bedGain = continuousDroneNodes.bedGain.gain;
+      const peakGain = getPeakDroneGain(templeMode);
+      const duckedGain = peakGain * 0.45; // 45% level during vowel singing
+
+      const transition = Math.min(0.12, vowelDuration * 0.08);
+      bedGain.cancelScheduledValues(cycleStartTime);
+      bedGain.setTargetAtTime(duckedGain, cycleStartTime, transition * 0.6);
+
+      const gapStart = cycleStartTime + vowelDuration;
+      const bellCurve = buildGaussianCurve(duckedGain, peakGain, 64);
+      bedGain.setValueCurveAtTime(bellCurve, gapStart, gapDuration);
+    }
+
+    function stopContinuousBed() {
+      if (!continuousDroneNodes || !audioCtx) return;
+      const nodes = continuousDroneNodes;
+      continuousDroneNodes = null;
+      const now = audioCtx.currentTime;
+      try {
+        nodes.bedGain.gain.cancelScheduledValues(now);
+        nodes.bedGain.gain.setValueAtTime(Math.max(0.0001, nodes.bedGain.gain.value), now);
+        nodes.bedGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        nodes.osc1.stop(now + 0.28);
+        nodes.osc2.stop(now + 0.28);
+      } catch (_) {}
+    }
+
+    function stopPlayback() {
+      if (loopTimeout) {
+        clearTimeout(loopTimeout);
+        loopTimeout = null;
+      }
+      playbackTimers.forEach(t => clearTimeout(t));
+      playbackTimers = [];
+
+      activeNodes.forEach(node => {
+        try {
+          if (typeof node.stop === "function") node.stop();
+        } catch (_) {}
+        try {
+          node.disconnect();
+        } catch (_) {}
+      });
+      activeNodes = [];
+      stopContinuousBed();
+      isPlaying = false;
+      clearCardHighlights();
+    }
+
+    function synthesizeChant(ctx, destination, reverbTarget, options) {
+      const {
+        sequence,
+        weights,
+        totalDuration,
+        baseHz,
+        templeMode,
+        startTime
+      } = options;
+
+      const glottalWave = createGlottalWave(ctx);
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+      const segments = [];
+      let cursor = 0;
+      for (let i = 0; i < sequence.length; i++) {
+        const segDur = (weights[i] / totalWeight) * totalDuration;
+        segments.push({
+          vowel: VOWELS[sequence[i]],
+          start: cursor,
+          end: cursor + segDur,
+          dur: segDur
+        });
+        cursor += segDur;
+      }
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, startTime);
+      const attack = Math.min(0.14, totalDuration * 0.12);
+      const release = Math.min(0.18, totalDuration * 0.14);
+      masterGain.gain.linearRampToValueAtTime(templeMode ? 0.52 : 0.62, startTime + attack);
+      masterGain.gain.setValueAtTime(
+        templeMode ? 0.52 : 0.62,
+        Math.max(startTime + attack, startTime + totalDuration - release)
+      );
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, startTime + totalDuration + 0.03);
+
+      const dryGain = ctx.createGain();
+      dryGain.gain.value = templeMode ? 0.72 : 1.0;
+      masterGain.connect(dryGain);
+      dryGain.connect(destination);
+
+      const created = [masterGain, dryGain];
+
+      if (templeMode && reverbTarget) {
+        masterGain.connect(reverbTarget);
+      }
+
+      const voices = templeMode
+        ? [
+            { detuneCents: -5, timeOffset: 0.0, pan: -0.32, gain: 0.55, subOctave: false },
+            { detuneCents: 6, timeOffset: 0.022, pan: 0.32, gain: 0.55, subOctave: false },
+            { detuneCents: 0, timeOffset: 0.01, pan: 0.0, gain: 0.28, subOctave: true }
+          ]
+        : [
+            { detuneCents: 0, timeOffset: 0.0, pan: 0.0, gain: 0.9, subOctave: false }
+          ];
+
+      voices.forEach((voice) => {
+        const vStart = startTime + voice.timeOffset;
+        const vEnd = vStart + totalDuration + 0.04;
+
+        const osc = ctx.createOscillator();
+        osc.setPeriodicWave(glottalWave);
+        const freq = voice.subOctave ? baseHz * 0.5 : baseHz;
+        osc.frequency.setValueAtTime(freq, vStart);
+        osc.detune.setValueAtTime(voice.detuneCents, vStart);
+
+        // Subtle natural vibrato on steady flat pitch
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.setValueAtTime(4.8, vStart);
+        lfoGain.gain.setValueAtTime(voice.subOctave ? 1.5 : 3.5, vStart);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.detune);
+
+        // Warm chest low-pass tilt
+        const tilt = ctx.createBiquadFilter();
+        tilt.type = "lowpass";
+        tilt.frequency.setValueAtTime(voice.subOctave ? 420 : 3400, vStart);
+        tilt.Q.setValueAtTime(0.7, vStart);
+
+        osc.connect(tilt);
+
+        const voiceSum = ctx.createGain();
+        voiceSum.gain.setValueAtTime(voice.gain, vStart);
+
+        // 3 parallel bandpass formant filters
+        for (let fIdx = 0; fIdx < 3; fIdx++) {
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          const fGain = ctx.createGain();
+
+          segments.forEach((seg, sIdx) => {
+            const segTime = vStart + seg.start;
+            const glideTime = Math.min(seg.dur * 0.38, 0.22);
+            const targetF = seg.vowel.f[fIdx];
+            const targetQ = targetF / seg.vowel.bw[fIdx];
+            const targetG = seg.vowel.gain[fIdx];
+
+            if (sIdx === 0) {
+              bp.frequency.setValueAtTime(targetF, segTime);
+              bp.Q.setValueAtTime(targetQ, segTime);
+              fGain.gain.setValueAtTime(targetG, segTime);
+            } else {
+              bp.frequency.linearRampToValueAtTime(targetF, segTime + glideTime);
+              bp.Q.linearRampToValueAtTime(targetQ, segTime + glideTime);
+              fGain.gain.linearRampToValueAtTime(targetG, segTime + glideTime);
+            }
+          });
+
+          tilt.connect(bp);
+          bp.connect(fGain);
+          fGain.connect(voiceSum);
+          created.push(bp, fGain);
+        }
+
+        if (typeof ctx.createStereoPanner === "function") {
+          const panner = ctx.createStereoPanner();
+          panner.pan.setValueAtTime(voice.pan, vStart);
+          voiceSum.connect(panner);
+          panner.connect(masterGain);
+          created.push(panner);
+        } else {
+          voiceSum.connect(masterGain);
+        }
+
+        osc.start(vStart);
+        lfo.start(vStart);
+        osc.stop(vEnd);
+        lfo.stop(vEnd);
+
+        created.push(osc, lfo, lfoGain, tilt, voiceSum);
+      });
+
+      return { nodes: created, segments };
+    }
+
+    function previewSingleVowel(vowelKey, cardIdx) {
+      stopPlayback();
+      const ctx = ensureAudioContext();
+      const baseHz = parseFloat(pitchSliderEl.value) || 86;
+      const templeMode = templeModeEl.checked;
+      const previewDuration = 0.5;
+      const now = ctx.currentTime + 0.01;
+
+      const { nodes } = synthesizeChant(ctx, ctx.destination, sharedReverb, {
+        sequence: [vowelKey],
+        weights: [1],
+        totalDuration: previewDuration,
+        baseHz,
+        templeMode,
+        startTime: now
+      });
+
+      activeNodes = nodes;
+      isPlaying = true;
+
+      const cards = document.querySelectorAll(".vowel-card");
+      if (cards[cardIdx]) cards[cardIdx].classList.add("speaking");
+
+      const endTimer = setTimeout(() => {
+        clearCardHighlights();
+        isPlaying = false;
+      }, (previewDuration + (templeMode ? 0.35 : 0.05)) * 1000);
+
+      playbackTimers.push(endTimer);
+    }
+
+    function runCycle() {
+      if (!isPlaying) return;
+      const ctx = ensureAudioContext();
+      const totalDuration = parseFloat(durationSliderEl.value) || 4.0;
+      const baseHz = parseFloat(pitchSliderEl.value) || 86;
+      const templeMode = templeModeEl.checked;
+      const ongoing = ongoingModeEl.checked;
+      const now = ctx.currentTime + 0.02;
+
+      playbackTimers.forEach(t => clearTimeout(t));
+      playbackTimers = [];
+
+      const { nodes, segments } = synthesizeChant(ctx, ctx.destination, sharedReverb, {
+        sequence: activeSequence,
+        weights: activeWeights,
+        totalDuration,
+        baseHz,
+        templeMode,
+        startTime: now
+      });
+
+      activeNodes = nodes;
+
+      const cards = document.querySelectorAll(".vowel-card");
+      segments.forEach((seg, idx) => {
+        const t = setTimeout(() => {
+          if (!isPlaying) return;
+          clearCardHighlights();
+          if (cards[idx]) cards[idx].classList.add("speaking");
+        }, seg.start * 1000);
+        playbackTimers.push(t);
+      });
+
+      const endOfCycleTimer = setTimeout(() => {
+        clearCardHighlights();
+      }, totalDuration * 1000);
+      playbackTimers.push(endOfCycleTimer);
+
+      if (ongoing) {
+        const gapSec = getGapSeconds(totalDuration);
+        scheduleDroneEnvelope(ctx, now, totalDuration, gapSec, templeMode);
+        loopTimeout = setTimeout(() => {
+          if (isPlaying && ongoingModeEl.checked) {
+            runCycle();
+          } else {
+            stopPlayback();
+          }
+        }, (totalDuration + gapSec) * 1000);
+      } else {
+        const tail = templeMode ? 1.4 : 0.1;
+        loopTimeout = setTimeout(() => {
+          isPlaying = false;
+          clearCardHighlights();
+        }, (totalDuration + tail) * 1000);
+      }
+    }
+
+    function playFullSequence() {
+      stopPlayback();
+      const ctx = ensureAudioContext();
+      const baseHz = parseFloat(pitchSliderEl.value) || 86;
+      const templeMode = templeModeEl.checked;
+      isPlaying = true;
+
+      if (ongoingModeEl.checked) {
+        startContinuousBed(ctx, baseHz, templeMode);
+      }
+
+      runCycle();
+    }
+
+    ongoingModeEl.addEventListener("change", () => {
+      if (!isPlaying) return;
+      const ctx = ensureAudioContext();
+      const baseHz = parseFloat(pitchSliderEl.value) || 86;
+      const templeMode = templeModeEl.checked;
+      if (ongoingModeEl.checked) {
+        startContinuousBed(ctx, baseHz, templeMode);
+      } else {
+        stopContinuousBed();
+      }
+    });
+
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1; // PCM
+      const bitDepth = 16;
+
+      const samples = buffer.length;
+      const blockAlign = numChannels * (bitDepth / 8);
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = samples * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(arrayBuffer);
+
+      function writeString(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeString(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      const channels = [];
+      for (let ch = 0; ch < numChannels; ch++) {
+        channels.push(buffer.getChannelData(ch));
+      }
+
+      let offset = 44;
+      for (let i = 0; i < samples; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          let sample = Math.max(-1, Math.min(1, channels[ch][i]));
+          sample = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+          view.setInt16(offset, sample, true);
+          offset += 2;
+        }
+      }
+
+      return new Blob([arrayBuffer], { type: "audio/wav" });
+    }
+
+    async function exportWav() {
+      const totalDuration = parseFloat(durationSliderEl.value) || 4.0;
+      const baseHz = parseFloat(pitchSliderEl.value) || 86;
+      const templeMode = templeModeEl.checked;
+      const sampleRate = 44100;
+      const renderLength = Math.ceil((totalDuration + (templeMode ? 2.4 : 0.25)) * sampleRate);
+
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offlineCtx = new OfflineCtx(2, renderLength, sampleRate);
+
+      let offlineReverb = null;
+      if (templeMode) {
+        offlineReverb = offlineCtx.createConvolver();
+        offlineReverb.buffer = createImpulseResponse(offlineCtx, 3.0, 2.2);
+        const wet = offlineCtx.createGain();
+        wet.gain.value = 0.45;
+        offlineReverb.connect(wet);
+        wet.connect(offlineCtx.destination);
+      }
+
+      synthesizeChant(offlineCtx, offlineCtx.destination, offlineReverb, {
+        sequence: activeSequence,
+        weights: activeWeights,
+        totalDuration,
+        baseHz,
+        templeMode,
+        startTime: 0.02
+      });
+
+      const renderedBuffer = await offlineCtx.startRendering();
+      const wavBlob = audioBufferToWav(renderedBuffer);
+      const url = URL.createObjectURL(wavBlob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tiberian-7-vowels-${baseHz}Hz-${totalDuration}s.wav`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    btnPronounceEl.addEventListener("click", playFullSequence);
+    btnStopEl.addEventListener("click", stopPlayback);
+    btnDownloadEl.addEventListener("click", exportWav);
+
+    updateOngoingDescription();
+    renderCards();
+  </script>
+</body>
+</html>
